@@ -16,7 +16,7 @@
 **Traduzido em Ações**:
 - ✅ **Qualquer departamento** cria requisição de compra (Purchase Order)
 - ✅ **Procurement Manager** coleta 3 cotações (obrigatório)
-- ✅ **Cada cotação** tem arquivo PDF anexado
+- ✅ **Cada cotação** tem arquivo PDF/Imagem anexado
 - ✅ **Procurement** compara e seleciona items (pode ser de diferentes fornecedores)
 - ✅ **Admins** aprovam seleção e budget
 - ✅ **Armazém** recebe e atualiza stock
@@ -29,7 +29,7 @@ Departamento       Procurement           Admin/Conta.      Armazém
     ├─ Cria PO ───────>│                     │                │
     │                  │                     │                │
     │                  ├─ Coleta 3 cotações  │                │
-    │                  ├─ Sobe PDFs          │                │
+    │                  ├─ Sobe PDFs/Imagem          │                │
     │                  ├─ Seleciona items───>│                │
     │                  │                     ├─ Aprova ──────>│
     │                  │                     │                ├─ Recebe
@@ -81,7 +81,7 @@ Cada Ordem REQUER **exatamente 3 cotações** de fornecedores diferentes.
 ```
 Quotation (Cotação)
 ├─ Fornecedor (minimal data: nome, telefone, morada, NUIT)
-├─ PDF File (obrigatório)
+├─ PDF/Imagem File (obrigatório)
 ├─ Items (preços, quantidade, IVA)
 ├─ Prazo entrega
 ├─ Condições pagamento
@@ -149,7 +149,7 @@ Cada Quotation deve ter:
 ```
 
 **Validação**:
-- ✅ PDF only
+- ✅ PDF/Imagem
 - ✅ Max 10MB
 - ✅ Obrigatório antes de submeter cotação
 
@@ -226,7 +226,7 @@ Body: {
 │ Velas:       [50 MZN]                  │
 │ TOTAL:        4,825 MZN                │
 │                                        │
-│ 📄 PDF UPLOAD (obrigatório)            │
+│ 📄 PDF/Imagem UPLOAD (obrigatório)            │
 │ [Drag & drop ou Choose File]           │
 │ ✓ cotacao_moz_auto.pdf (245 KB)       │
 │                                        │
@@ -247,7 +247,7 @@ Body: {
   prazoEntregaDias: number,
   condicoesPagamento: string,
   itens: [...],
-  ficheiro: File  // PDF
+  ficheiro: File  // PDF/Imagem
 }
 ```
 
@@ -269,7 +269,7 @@ Body: {
 │ │ Entrega: 2 dias │ Entrega: 3 dias │ Entrega: 1 dia ⚡     │
 │ │ Termos: 30 Net  │ Termos: 15 Net  │ Termos: 7 Net   │     │
 │ │                 │                 │                 │     │
-│ │ 📄 PDF          │ 📄 PDF          │ 📄 PDF          │     │
+│ │ 📄 PDF/Imagem          │ 📄 PDF/Imagem          │ 📄 PDF/Imagem          │     │
 │ │ [Ver] [Baixar]  │ [Ver] [Baixar]  │ [Ver] [Baixar]  │     │
 │ │                 │                 │                 │     │
 │ │ [ SELECIONAR ]  │ [ SELECIONAR ]  │ [ SELECIONAR ]  │     │
@@ -377,10 +377,10 @@ DELETE /procurement/orders/:id/items/:itemId    # Remove item (draft)
 ### 5.2 Quotations
 
 ```
-POST   /procurement/orders/:id/quotations                # Criar + upload PDF
+POST   /procurement/orders/:id/quotations                # Criar + upload PDF/Imagem
 GET    /procurement/orders/:id/quotations                # Listar 3
-GET    /procurement/orders/:id/quotations/:qid/file     # Download PDF
-PUT    /procurement/orders/:id/quotations/:qid/file     # Replace PDF
+GET    /procurement/orders/:id/quotations/:qid/file     # Download PDF/Imagem
+PUT    /procurement/orders/:id/quotations/:qid/file     # Replace PDF/Imagem
 PUT    /procurement/orders/:id/quotations/select        # Mixed selection
 ```
 
@@ -421,7 +421,7 @@ POST   /warehouse/transactions              # Registrar movimento
 - ✅ Morada obrigatória
 - ✅ NUIT opcional
 - ✅ Prazo entrega > 0
-- ✅ **PDF obrigatório** (max 10MB, PDF only)
+- ✅ **PDF/Imagem obrigatório** (max 10MB, PDF/Imagem)
 - ✅ Todos os items da ordem cotados
 
 ### 6.3 Validação de Seleção Mista
@@ -446,15 +446,15 @@ POST   /warehouse/transactions              # Registrar movimento
 | Editar PO (draft) | ✅own | ✅all | - | - | - |
 | Submeter | ✅own | ✅all | - | - | - |
 | Adicionar cotações | - | ✅ | - | - | - |
-| Upload PDF | - | ✅ | - | - | - |
+| Upload PDF/Imagem | - | ✅ | - | - | - |
 | Comparar cotações | - | ✅ | ✅ | ✅ | - |
 | Selecionar items | - | ✅ | - | - | - |
 | Aprovar Proc. | - | ✅ | - | - | - |
 | Aprovar Admin | - | - | ✅ | - | - |
 | Aprovar Conta. | - | - | - | ✅ | - |
 | Receber goods | - | - | - | - | ✅ |
-| Ver PDFs | All access | - | - | - | - |
-| Download PDF | All access | - | - | - | - |
+| Ver PDFs/Imagem | All access | - | - | - | - |
+| Download PDF/Imagem | All access | - | - | - | - |
 
 ---
 
@@ -489,8 +489,8 @@ POST   /warehouse/transactions              # Registrar movimento
 ### Phase 2: Cotações (Procurement Manager)
 - [ ] Tela adicionar cotação
 - [ ] Form fornecedor inline
-- [ ] Upload PDF (validação)
-- [ ] Preview PDF
+- [ ] Upload PDF (validação)/Imagem
+- [ ] Preview PDF/Imagem
 - [ ] Listar 3 cotações
 
 ### Phase 3: Seleção Mista
