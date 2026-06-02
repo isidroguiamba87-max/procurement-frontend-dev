@@ -72,12 +72,12 @@ INSERT INTO purchase_order_item (ordem_id, codigo_item, descricao, quantidade, q
 (3, 'PASTILHA-FREIO', 'Pastilhas de Freio', 20, 20, 120.00, true, 16, 'RECEBIDA');
 
 -- Insert 1 Quotation for Order 3 (just for reference)
-INSERT INTO procurement_quotation (ordem_id, fornecedor_id, moeda, prazo_entrega_dias, condiciones_pagamento, valor_total, status) VALUES
+INSERT INTO procurement_quotation (ordem_id, fornecedor_id, moeda, prazo_entrega_dias, condicoes_pagamento, valor_total, status) VALUES
 (3, 2, 'MZN', 2, '30 Net', 2500.00, 'SELECIONADA');
 
 -- Insert Items for Quotation 4
 INSERT INTO procurement_quotation_item (cotacao_id, ordem_item_id, descricao, quantidade, preco_unitario, iva_aplicado, iva_percentagem, selecionado) VALUES
-(4, 8, 'Pastilhas de Freio', 20, 120.00, true, 16, true);
+(4, 6, 'Pastilhas de Freio', 20, 120.00, true, 16, true);
 
 -- Insert some warehouse transactions
 INSERT INTO warehouse_transaction (artigo_id, tipo_movimento, quantidade, referencia_documento, usuario_id, observacoes) VALUES

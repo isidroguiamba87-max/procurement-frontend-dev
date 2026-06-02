@@ -11,7 +11,7 @@
 cd ~/Projects/procurement-frontend-dev
 
 # 2. Start the dev environment
-cd procurement-dev-env && docker-compose up
+cd procurement-dev-env && docker compose up
 
 # 3. In another terminal, start your frontend
 # (React, Vue, Angular, etc)
@@ -75,6 +75,10 @@ cd procurement-ui
 # Check API is running
 curl http://localhost:3001/health
 
+# Run automated API smoke checks
+cd procurement-dev-env
+npm run smoke
+
 # Get sample data
 curl http://localhost:3001/procurement/orders
 
@@ -91,10 +95,10 @@ ctrl+C
 
 # Stop containers completely
 cd procurement-dev-env
-docker-compose down
+docker compose down
 
 # Full reset (removes data)
-docker-compose down -v
+docker compose down -v
 ```
 
 ---

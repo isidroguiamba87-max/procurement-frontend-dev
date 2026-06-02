@@ -13,7 +13,7 @@
 ### Passo 1: Iniciar PostgreSQL Local
 
 ```bash
-# Usar o docker-compose existente ou criar rapidamente:
+# Usar o docker compose existente ou criar rapidamente:
 docker run -d \
   --name igo-postgres \
   -e POSTGRES_USER=igo_user \

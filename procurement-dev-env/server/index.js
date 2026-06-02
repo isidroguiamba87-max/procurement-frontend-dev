@@ -8,25 +8,30 @@ const { Pool } = require('pg');
 const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const uploadsDir = path.join(__dirname, '..', 'uploads');
+
+fs.mkdirSync(uploadsDir, { recursive: true });
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(uploadsDir));
 
 // File upload setup
 const upload = multer({
-  dest: 'uploads/',
+  dest: uploadsDir,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') {
+    if (file.mimetype === 'application/pdf' || file.mimetype.startsWith('image/')) {
       cb(null, true);
     } else {
-      cb(new Error('Only PDF files allowed'));
+      cb(new Error('Only PDF or image files allowed'));
     }
   }
 });
@@ -254,8 +259,21 @@ app.post('/procurement/orders/:id/quotations', upload.single('ficheiro'), async 
 
     // Insert quotation
     const quotationResult = await pool.query(
-      'INSERT INTO procurement_quotation (ordem_id, fornecedor_id, moeda, prazo_entrega_dias, condicoes_pagamento, observacoes, status, file_name, file_url) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *',
-      [orderId, fornecedorId, moeda || 'MZN', prazoEntregaDias, condicoesPagamento, observacoes, 'VALIDADA', req.file?.originalname || null, req.file ? `/uploads/${req.file.filename}` : null]
+      'INSERT INTO procurement_quotation (ordem_id, fornecedor_id, moeda, prazo_entrega_dias, condicoes_pagamento, observacoes, status, file_name, file_url, file_size, file_mime_type, file_uploaded_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *',
+      [
+        orderId,
+        fornecedorId,
+        moeda || 'MZN',
+        prazoEntregaDias,
+        condicoesPagamento,
+        observacoes,
+        'VALIDADA',
+        req.file?.originalname || null,
+        req.file ? `/uploads/${req.file.filename}` : null,
+        req.file?.size || null,
+        req.file?.mimetype || null,
+        req.file ? new Date() : null
+      ]
     );
 
     const cotacaoId = quotationResult.rows[0].id;
@@ -313,7 +331,7 @@ app.delete('/procurement/orders/:id/quotations/:quotationId', async (req, res) =
 app.get('/procurement/orders/:id/quotations/:quotationId/file', async (req, res) => {
   try {
     const quotationId = req.params.quotationId;
-    const result = await pool.query('SELECT file_url, file_name FROM procurement_quotation WHERE id = $1', [quotationId]);
+    const result = await pool.query('SELECT file_url, file_name, file_size, file_mime_type FROM procurement_quotation WHERE id = $1', [quotationId]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Quotation not found' });
@@ -328,8 +346,32 @@ app.get('/procurement/orders/:id/quotations/:quotationId/file', async (req, res)
     res.json({
       file_url: fileUrl,
       file_name: result.rows[0].file_name,
-      download_url: `/api${fileUrl}`
+      file_size: result.rows[0].file_size,
+      file_mime_type: result.rows[0].file_mime_type,
+      download_url: fileUrl
     });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Replace quotation file
+app.put('/procurement/orders/:id/quotations/:quotationId/file', upload.single('ficheiro'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'File is required' });
+    }
+
+    const result = await pool.query(
+      'UPDATE procurement_quotation SET file_name = $1, file_url = $2, file_size = $3, file_mime_type = $4, file_uploaded_at = CURRENT_TIMESTAMP WHERE id = $5 AND ordem_id = $6 RETURNING *',
+      [req.file.originalname, `/uploads/${req.file.filename}`, req.file.size, req.file.mimetype, req.params.quotationId, req.params.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Quotation not found' });
+    }
+
+    res.json(result.rows[0]);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -426,6 +468,35 @@ app.get('/warehouse/items', async (req, res) => {
   try {
     const result = await pool.query('SELECT * FROM warehouse_item WHERE ativo = true ORDER BY codigo');
     res.json(result.rows);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get warehouse item details
+app.get('/warehouse/items/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+    const item = await pool.query('SELECT * FROM warehouse_item WHERE id = $1', [id]);
+
+    if (item.rows.length === 0) {
+      return res.status(404).json({ error: 'Warehouse item not found' });
+    }
+
+    const transactions = await pool.query(
+      'SELECT * FROM warehouse_transaction WHERE artigo_id = $1 ORDER BY data_movimento DESC',
+      [id]
+    );
+    const alerts = await pool.query(
+      'SELECT * FROM warehouse_alert WHERE artigo_id = $1 ORDER BY data_criacao DESC',
+      [id]
+    );
+
+    res.json({
+      ...item.rows[0],
+      transactions: transactions.rows,
+      alerts: alerts.rows
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
