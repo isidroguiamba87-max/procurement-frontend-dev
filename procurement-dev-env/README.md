@@ -14,7 +14,7 @@ Everything you need:
 
 ```bash
 # From this directory
-docker-compose up
+docker compose up
 
 # That's it! Everything starts automatically
 ```
@@ -87,10 +87,10 @@ curl http://localhost:3001/warehouse/items
 
 ```bash
 # Press Ctrl+C in terminal, or:
-docker-compose down
+docker compose down
 
 # Stop + remove data (clean start next time)
-docker-compose down -v
+docker compose down -v
 ```
 
 ---
@@ -115,11 +115,11 @@ SELECT * FROM warehouse_item;
 
 | Issue | Solution |
 |---|---|
-| `Cannot connect to localhost:3001` | Wait 30 seconds for containers to start; check `docker-compose logs api` |
+| `Cannot connect to localhost:3001` | Wait 30 seconds for containers to start; check `docker compose logs api` |
 | `Port already in use` | Change ports in docker-compose.yml (5433→5434, 3001→3002) |
-| `Database connection refused` | Check `docker-compose logs postgres` for errors |
-| `API keeps restarting` | Check `docker-compose logs api` for Node errors |
-| `Want fresh database` | Run `docker-compose down -v` then `docker-compose up` |
+| `Database connection refused` | Check `docker compose logs postgres` for errors |
+| `API keeps restarting` | Check `docker compose logs api` for Node errors |
+| `Want fresh database` | Run `docker compose down -v` then `docker compose up` |
 
 ---
 
@@ -195,8 +195,8 @@ api:
 ### Add More Sample Data
 Edit `seed-data.sql` then:
 ```bash
-docker-compose down -v
-docker-compose up  # Recreates with new data
+docker compose down -v
+docker compose up  # Recreates with new data
 ```
 
 ### Modify API Endpoints
@@ -209,18 +209,19 @@ Edit `server/index.js` then save. API auto-reloads (via nodemon).
 - **Isolated**: Completely separate from main codebase
 - **No conflicts**: Uses different ports (3001, 5433)
 - **Auto-reload**: Changes to `server/index.js` reload automatically
-- **Data persists**: Delete containers with `docker-compose down -v` to reset
+- **Data persists**: Delete containers with `docker compose down -v` to reset
 - **Simple**: No authentication, no advanced features - just pure data
 
 ---
 
 ## 🎯 Next Steps
 
-1. ✅ Start environment: `docker-compose up`
+1. ✅ Start environment: `docker compose up`
 2. ✅ Verify API: `curl http://localhost:3001/health`
-3. ✅ Browse sample data: `curl http://localhost:3001/procurement/orders`
-4. ✅ Start building frontend UI
-5. ✅ Use endpoints from `../frontend-smartbp.md`
+3. ✅ Run smoke test: `npm run smoke`
+4. ✅ Browse sample data: `curl http://localhost:3001/procurement/orders`
+5. ✅ Start building frontend UI
+6. ✅ Use endpoints from `../frontend-smartbp.md`
 
 **Status**: 🟢 READY FOR FRONTEND DEVELOPMENT
 
