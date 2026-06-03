@@ -1,49 +1,26 @@
 services:
-  # PostgreSQL Database
-  postgres:
-    image: postgres:16-alpine
-    container_name: procurement-postgres
-    environment:
-      POSTGRES_USER: procurement_user
-      POSTGRES_PASSWORD: procurement_pass
-      POSTGRES_DB: procurement_dev
-    ports:
-      - "5433:5432"  # Different port to avoid conflicts
-    volumes:
-      - procurement_postgres_data:/var/lib/postgresql/data
-      - ./init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
-      - ./seed-data.sql:/docker-entrypoint-initdb.d/02-seed.sql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U procurement_user"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # Simple Node.js API Server
+  # Simple Node.js API Server (connects to local PostgreSQL)
   api:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: procurement-api
     ports:
-      - "3001:3001"  # Different port to avoid conflicts
+      - "${PORT}:${PORT}"
     environment:
-      NODE_ENV: development
-      PORT: 3001
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_USER: procurement_user
-      DB_PASSWORD: procurement_pass
-      DB_NAME: procurement_dev
-    depends_on:
-      postgres:
-        condition: service_healthy
+      NODE_ENV: ${NODE_ENV}
+      PORT: ${PORT}
+      LOG_LEVEL: ${LOG_LEVEL}
+      DB_HOST: host.docker.internal
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
     volumes:
       - ./server:/app/server  # Live reload
     command: npm run dev
-
-volumes:
-  procurement_postgres_data:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
 networks:
   default:

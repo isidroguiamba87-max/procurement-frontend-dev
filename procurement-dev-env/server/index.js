@@ -555,7 +555,7 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`\n✅ Procurement API running on http://localhost:${PORT}`);
   console.log(`📊 Database: ${process.env.DB_NAME || 'procurement_dev'}`);
   console.log(`\n📚 Available endpoints:`);
@@ -568,4 +568,20 @@ app.listen(PORT, () => {
   console.log(`   GET    /warehouse/items`);
   console.log(`   GET    /warehouse/alerts`);
   console.log(`\n🎨 Frontend ready to consume!\n`);
+});
+
+server.on('error', error => {
+  if (error.syscall !== 'listen') {
+    throw error;
+  }
+
+  const bind = typeof PORT === 'string' ? `Pipe ${PORT}` : `Port ${PORT}`;
+
+  if (error.code === 'EADDRINUSE') {
+    console.error(`\n❌ ${bind} is already in use. Stop the process using this port or set a different PORT before starting.`);
+    process.exit(1);
+  }
+
+  console.error(error);
+  process.exit(1);
 });
